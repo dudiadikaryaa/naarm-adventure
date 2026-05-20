@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 API_KEY = os.getenv("GOOGLE_API_KEY")
+if not API_KEY:
+    raise ValueError("GOOGLE_API_KEY not set — add it to curation/.env")
 FLINDERS_ST = "-37.8183,144.9671"
 IMAGES_DIR = os.path.join(os.path.dirname(__file__), "..", "images")
 OUTPUT_JSON = os.path.join(os.path.dirname(__file__), "..", "suburbs.json")
@@ -22,6 +24,7 @@ def geocode(suburb_name):
     r = requests.get(
         "https://maps.googleapis.com/maps/api/geocode/json",
         params={"address": f"{suburb_name}, Victoria, Australia", "key": API_KEY},
+        timeout=10,
     )
     r.raise_for_status()
     results = r.json().get("results", [])
@@ -41,6 +44,7 @@ def get_transit_info(lat, lng):
             "departure_time": "now",
             "key": API_KEY,
         },
+        timeout=10,
     )
     r.raise_for_status()
     data = r.json()
@@ -55,7 +59,14 @@ def get_transit_info(lat, lng):
     transport = set()
     for step in leg["steps"]:
         if step["travel_mode"] == "TRANSIT":
-            vtype = step["transit_details"]["line"]["vehicle"]["type"]
+            vtype = (
+                step.get("transit_details", {})
+                .get("line", {})
+                .get("vehicle", {})
+                .get("type")
+            )
+            if not vtype:
+                continue
             if vtype in ("TRAM", "STREETCAR"):
                 transport.add("tram")
             elif vtype in ("HEAVY_RAIL", "COMMUTER_TRAIN", "RAIL", "SUBWAY"):
@@ -75,6 +86,7 @@ def nearby_search(lat, lng, place_type, radius=2000):
             "type": place_type,
             "key": API_KEY,
         },
+        timeout=10,
     )
     r.raise_for_status()
     return r.json().get("results", [])
@@ -85,6 +97,7 @@ def download_photo(photo_reference):
         "https://maps.googleapis.com/maps/api/place/photo",
         params={"maxwidth": 800, "photo_reference": photo_reference, "key": API_KEY},
         allow_redirects=True,
+        timeout=15,
     )
     r.raise_for_status()
     return r.content
@@ -93,6 +106,8 @@ def download_photo(photo_reference):
 def save_webp(image_bytes, dest_path):
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
     w, h = img.size
-    new_h = int(h * 600 / w)
+    if w == 0:
+        raise ValueError(f"Image has zero width, cannot resize: {dest_path}")
+    new_h = max(1, int(h * 600 / w))
     img = img.resize((600, new_h), Image.LANCZOS)
     img.save(dest_path, "WEBP", quality=80)
