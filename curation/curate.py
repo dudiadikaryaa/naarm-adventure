@@ -77,19 +77,28 @@ def get_transit_info(lat, lng):
     return pt_time_min, pt_time_max, sorted(transport)
 
 
-def nearby_search(lat, lng, place_type, radius=2000):
-    r = requests.get(
-        "https://maps.googleapis.com/maps/api/place/nearbysearch/json",
-        params={
-            "location": f"{lat},{lng}",
-            "radius": radius,
-            "type": place_type,
-            "key": API_KEY,
-        },
-        timeout=10,
-    )
-    r.raise_for_status()
-    return r.json().get("results", [])
+def nearby_search(lat, lng, place_type, radius=2000, retries=3):
+    for attempt in range(retries):
+        try:
+            r = requests.get(
+                "https://maps.googleapis.com/maps/api/place/nearbysearch/json",
+                params={
+                    "location": f"{lat},{lng}",
+                    "radius": radius,
+                    "type": place_type,
+                    "key": API_KEY,
+                },
+                timeout=10,
+            )
+            r.raise_for_status()
+            return r.json().get("results", [])
+        except requests.exceptions.HTTPError as e:
+            if attempt < retries - 1:
+                print(f"  nearby_search ({place_type}) attempt {attempt+1} failed: {e} — retrying...")
+                time.sleep(2 ** attempt)
+            else:
+                print(f"  nearby_search ({place_type}) failed after {retries} attempts: {e} — returning empty")
+                return []
 
 
 def download_photo(photo_reference):
@@ -228,12 +237,25 @@ def main():
         ]
 
     results = []
-    for name in suburb_names:
-        print(f"\n[{len(results)+1}/{len(suburb_names)}] {name}")
-        suburb = process_suburb(name)
+    skipped = []
+    for i, name in enumerate(suburb_names):
+        print(f"\n[{i+1}/{len(suburb_names)}] {name}")
+        try:
+            suburb = process_suburb(name)
+        except Exception as e:
+            print(f"  ERROR: unexpected error processing {name}: {e} — skipping")
+            skipped.append((name, str(e)))
+            continue
         if suburb:
             results.append(suburb)
             print(f"  OK: {suburb['pt_time_min']}–{suburb['pt_time_max']} min | {suburb['transport']}")
+        else:
+            skipped.append((name, "filtered/no route"))
+
+    if skipped:
+        print(f"\nSkipped {len(skipped)} suburb(s):")
+        for n, reason in skipped:
+            print(f"  - {n}: {reason}")
 
     with open(OUTPUT_JSON, "w") as f:
         json.dump(results, f, indent=2)
