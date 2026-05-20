@@ -111,3 +111,41 @@ def save_webp(image_bytes, dest_path):
     new_h = max(1, int(h * 600 / w))
     img = img.resize((600, new_h), Image.LANCZOS)
     img.save(dest_path, "WEBP", quality=80)
+
+
+def get_parks(lat, lng):
+    results = nearby_search(lat, lng, "park")
+    parks = []
+    for r in results[:3]:
+        parks.append({
+            "name": r["name"],
+            "photo_ref": (r.get("photos") or [{}])[0].get("photo_reference"),
+        })
+    return parks
+
+
+def get_places(lat, lng):
+    seen = set()
+    candidates = []
+
+    for ptype, label in [
+        ("cafe", "cafe"),
+        ("restaurant", "food"),
+        ("tourist_attraction", "iconic"),
+    ]:
+        for r in nearby_search(lat, lng, ptype):
+            if r["name"] in seen:
+                continue
+            if r.get("rating", 0) < 3.8:
+                continue
+            candidates.append({
+                "name": r["name"],
+                "type": label,
+                "rating": r.get("rating", 0),
+                "photo_ref": (r.get("photos") or [{}])[0].get("photo_reference"),
+            })
+            seen.add(r["name"])
+        time.sleep(0.2)
+
+    candidates.sort(key=lambda x: x["rating"], reverse=True)
+    return candidates[:4]
