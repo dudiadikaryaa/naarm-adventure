@@ -149,3 +149,97 @@ def get_places(lat, lng):
 
     candidates.sort(key=lambda x: x["rating"], reverse=True)
     return candidates[:4]
+
+
+def process_suburb(name):
+    print(f"  Geocoding...")
+    lat, lng = geocode(name)
+    time.sleep(0.2)
+    if lat is None:
+        print(f"  SKIP: geocode failed")
+        return None
+
+    print(f"  Transit info...")
+    pt_min, pt_max, transport = get_transit_info(lat, lng)
+    time.sleep(0.3)
+    if pt_min is None:
+        print(f"  SKIP: no transit route found")
+        return None
+    if pt_max > 90:
+        print(f"  SKIP: too far ({pt_max} min)")
+        return None
+
+    print(f"  Parks...")
+    parks_raw = get_parks(lat, lng)
+    time.sleep(0.3)
+
+    print(f"  Places...")
+    places_raw = get_places(lat, lng)
+    time.sleep(0.3)
+
+    os.makedirs(IMAGES_DIR, exist_ok=True)
+    slug = slugify(name)
+
+    parks = []
+    for i, p in enumerate(parks_raw):
+        entry = {"name": p["name"]}
+        if i == 0 and p.get("photo_ref"):
+            try:
+                img_bytes = download_photo(p["photo_ref"])
+                rel_path = f"images/{slug}-park-0.webp"
+                save_webp(img_bytes, os.path.join(IMAGES_DIR, f"{slug}-park-0.webp"))
+                entry["image"] = rel_path
+                print(f"  Saved {rel_path}")
+            except Exception as e:
+                print(f"  Park image failed: {e}")
+        parks.append(entry)
+
+    places = []
+    for i, p in enumerate(places_raw):
+        entry = {"name": p["name"], "type": p["type"]}
+        if i == 0 and p.get("photo_ref"):
+            try:
+                img_bytes = download_photo(p["photo_ref"])
+                rel_path = f"images/{slug}-place-0.webp"
+                save_webp(img_bytes, os.path.join(IMAGES_DIR, f"{slug}-place-0.webp"))
+                entry["image"] = rel_path
+                print(f"  Saved {rel_path}")
+            except Exception as e:
+                print(f"  Place image failed: {e}")
+        places.append(entry)
+
+    return {
+        "name": name,
+        "pt_time_min": pt_min,
+        "pt_time_max": pt_max,
+        "transport": transport,
+        "parks": parks,
+        "places": places,
+    }
+
+
+def main():
+    seed_path = os.path.join(os.path.dirname(__file__), "suburbs_seed.txt")
+    with open(seed_path) as f:
+        suburb_names = [
+            line.strip()
+            for line in f
+            if line.strip() and not line.startswith("#")
+        ]
+
+    results = []
+    for name in suburb_names:
+        print(f"\n[{len(results)+1}/{len(suburb_names)}] {name}")
+        suburb = process_suburb(name)
+        if suburb:
+            results.append(suburb)
+            print(f"  OK: {suburb['pt_time_min']}–{suburb['pt_time_max']} min | {suburb['transport']}")
+
+    with open(OUTPUT_JSON, "w") as f:
+        json.dump(results, f, indent=2)
+
+    print(f"\nDone. {len(results)}/{len(suburb_names)} suburbs written to suburbs.json")
+
+
+if __name__ == "__main__":
+    main()
