@@ -3,53 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Melbourne Suburb Picker</title>
+  <title>Naarm Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- ===== Picker ===== -->
   <div id="picker-state" class="state active">
-    <h1 class="site-title">Where to today?</h1>
-    <p class="site-subtitle">Pick a Melbourne suburb for your next adventure.</p>
+    <div class="picker-inner">
 
-    <div class="filter-group" role="group" aria-label="Trip length">
-      <button class="filter-btn active" data-filter="any">Any</button>
-      <button class="filter-btn" data-filter="quick">
-        Quick <span class="filter-hint">≤45 min</span>
-      </button>
-      <button class="filter-btn" data-filter="adventure">
-        Adventure <span class="filter-hint">45+ min</span>
-      </button>
+      <div class="site-header">
+        <div class="site-eyebrow">a sunday-pick for melbourne</div>
+        <h1 class="site-name">Naarm Adventure</h1>
+        <div class="site-tagline">
+          <span class="tagline-rule"></span>
+          <span>somewhere new, today</span>
+          <span class="tagline-rule"></span>
+        </div>
+      </div>
+
+      <p class="site-description">Discover a random corner of Melbourne for your next day out. Choose your trip length and see where the city takes you.</p>
+
+      <div class="filter-section">
+        <div class="filter-label">How far are you going?</div>
+        <div class="filter-group" id="filter-group" role="group" aria-label="Trip length">
+          <div class="filter-knob" id="filter-knob"></div>
+          <button class="filter-btn active" data-filter="any">Any</button>
+          <button class="filter-btn" data-filter="quick">Quick</button>
+          <button class="filter-btn" data-filter="adventure">Adventure</button>
+        </div>
+      </div>
+
+      <div class="pick-stage">
+        <div class="pick-guide pick-guide--sm"></div>
+        <div class="pick-guide pick-guide--lg"></div>
+        <button id="pick-btn" class="btn-pick" aria-label="Pick a suburb">
+          <svg class="compass-icon" width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="rgba(251,246,236,0.95)" stroke-width="1.1"/>
+            <path d="M12 5.5L13.4 11.1 12 18.5 10.6 11.1 12 5.5Z" fill="rgba(251,246,236,0.95)"/>
+            <circle cx="12" cy="12" r="1.1" fill="rgba(251,246,236,0.95)"/>
+          </svg>
+          <span class="pick-label">Pick a Suburb</span>
+          <span class="pick-sub">Tap to wander</span>
+        </button>
+      </div>
+
+      <p id="no-results" class="no-results hidden">No suburbs match — try a different filter.</p>
+
+      <div class="site-quote">"some of the best days start unplanned."</div>
+
     </div>
-
-    <button id="pick-btn" class="btn-primary">Pick a Suburb</button>
-    <p id="no-results" class="no-results hidden">
-      No suburbs match — try a different filter.
-    </p>
   </div>
 
+  <!-- ===== Result ===== -->
   <div id="result-state" class="state hidden">
-    <h2 id="suburb-name" class="suburb-name"></h2>
 
-    <div class="travel-row">
-      <span id="travel-time" class="travel-time"></span>
-      <span id="transport-badges" class="transport-badges"></span>
+    <div class="result-eyebrow-row">
+      <span class="result-rule"></span>
+      <span class="result-eyebrow">today's wander</span>
+      <span class="result-rule"></span>
+    </div>
+
+    <div class="result-hero">
+      <h2 id="suburb-name" class="suburb-name"></h2>
+
+      <div class="travel-row">
+        <span id="travel-time" class="travel-time"></span>
+        <span class="travel-dot"></span>
+        <span id="transport-badges" class="transport-badges"></span>
+      </div>
+
       <a id="directions-link" class="directions-link" href="#" target="_blank" rel="noopener">
-        Get Directions →
+        Get directions
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </a>
     </div>
 
     <section class="info-section">
-      <h3 class="section-label">Parks</h3>
+      <div class="section-header">
+        <div class="section-title-group">
+          <h3 class="section-title">Parks</h3>
+          <span id="parks-count" class="section-count"></span>
+        </div>
+        <div class="section-meta section-meta--park">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.5 2.5C13.5 2.5 8 2 5 5C2 8 2.5 13.5 2.5 13.5C2.5 13.5 8 14 11 11C14 8 13.5 2.5 13.5 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M3 13L8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          green spaces
+        </div>
+      </div>
       <div id="parks-list" class="entries-list"></div>
     </section>
 
     <section class="info-section">
-      <h3 class="section-label">Places</h3>
+      <div class="section-header">
+        <div class="section-title-group">
+          <h3 class="section-title">Places</h3>
+          <span id="places-count" class="section-count"></span>
+        </div>
+        <div class="section-meta section-meta--place">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 14.5C8 14.5 13 10 13 6.5C13 3.74 10.76 1.5 8 1.5C5.24 1.5 3 3.74 3 6.5C3 10 8 14.5 8 14.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="8" cy="6.5" r="1.8" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          to wander
+        </div>
+      </div>
       <div id="places-list" class="entries-list"></div>
     </section>
 
-    <button id="pick-again-btn" class="btn-secondary">Pick Again</button>
+    <div class="result-actions">
+      <button id="pick-again-btn" class="btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M13.5 4.5C12.4 2.7 10.3 1.5 8 1.5C4.4 1.5 1.5 4.4 1.5 8C1.5 11.6 4.4 14.5 8 14.5C11 14.5 13.5 12.5 14.3 9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M14.5 1.5L14 4.5L11 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Pick again
+      </button>
+      <div class="result-footer" id="result-footer"></div>
+    </div>
+
   </div>
 
   <script src="app.js"></script>
