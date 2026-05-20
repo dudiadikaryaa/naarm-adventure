@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Melbourne Suburb Picker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="picker-state" class="state active">
+    <h1 class="site-title">Where to today?</h1>
+    <p class="site-subtitle">Pick a Melbourne suburb for your next adventure.</p>
+
+    <div class="filter-group" role="group" aria-label="Trip length">
+      <button class="filter-btn active" data-filter="any">Any</button>
+      <button class="filter-btn" data-filter="quick">
+        Quick <span class="filter-hint">≤45 min</span>
+      </button>
+      <button class="filter-btn" data-filter="adventure">
+        Adventure <span class="filter-hint">45+ min</span>
+      </button>
+    </div>
+
+    <button id="pick-btn" class="btn-primary">Pick a Suburb</button>
+    <p id="no-results" class="no-results hidden">
+      No suburbs match — try a different filter.
+    </p>
+  </div>
+
+  <div id="result-state" class="state hidden">
+    <h2 id="suburb-name" class="suburb-name"></h2>
+
+    <div class="travel-row">
+      <span id="travel-time" class="travel-time"></span>
+      <span id="transport-badges" class="transport-badges"></span>
+      <a id="directions-link" class="directions-link" href="#" target="_blank" rel="noopener">
+        Get Directions →
+      </a>
+    </div>
+
+    <section class="info-section">
+      <h3 class="section-label">Parks</h3>
+      <div id="parks-list" class="entries-list"></div>
+    </section>
+
+    <section class="info-section">
+      <h3 class="section-label">Places</h3>
+      <div id="places-list" class="entries-list"></div>
+    </section>
+
+    <button id="pick-again-btn" class="btn-secondary">Pick Again</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
