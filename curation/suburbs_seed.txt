@@ -1,0 +1,74 @@
+# Inner (0–30 min from CBD)
+Carlton
+Fitzroy
+Collingwood
+Abbotsford
+Richmond
+South Yarra
+Toorak
+Armadale
+Prahran
+Windsor
+St Kilda
+Albert Park
+Middle Park
+Port Melbourne
+Brunswick
+Coburg
+Moonee Ponds
+Essendon
+Ascot Vale
+Footscray
+Yarraville
+Seddon
+Newport
+Williamstown
+Kew
+Hawthorn
+Malvern
+Camberwell
+Glen Iris
+Elsternwick
+
+# Medium (30–60 min from CBD)
+Northcote
+Thornbury
+Preston
+Reservoir
+Heidelberg
+Box Hill
+Doncaster
+Blackburn
+Nunawading
+Mitcham
+Ringwood
+Croydon
+Moorabbin
+Cheltenham
+Mentone
+Oakleigh
+Springvale
+Noble Park
+Berwick
+Narre Warren
+Greensborough
+Eltham
+Diamond Creek
+Altona
+Laverton
+Sunshine
+Bundoora
+South Morang
+Mernda
+Glen Waverley
+Boronia
+
+# Outer (60–90 min from CBD)
+Frankston
+Sunbury
+Melton
+Lilydale
+Belgrave
+Hurstbridge
+Pakenham
+Cranbourne
