@@ -1,6 +1,8 @@
 let suburbs = []
 let activeFilter = 'any'
 
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+
 async function init() {
   const res = await fetch('suburbs.json')
   suburbs = await res.json()
@@ -48,7 +50,7 @@ function render(suburb) {
 
   document.getElementById('transport-badges').innerHTML =
     suburb.transport
-      .map(t => `<span class="badge badge-${t}">${t}</span>`)
+      .map(t => `<span class="badge badge-${esc(t)}">${esc(t)}</span>`)
       .join('')
 
   const mapsUrl =
@@ -61,24 +63,24 @@ function render(suburb) {
     .map((park, i) => {
       if (i === 0 && park.image) {
         return `<div class="entry entry-hero">
-          <img src="${park.image}" alt="${park.name}" loading="lazy" class="entry-img">
-          <span class="entry-name">${park.name}</span>
+          <img src="${esc(park.image)}" alt="${esc(park.name)}" loading="lazy" class="entry-img">
+          <span class="entry-name">${esc(park.name)}</span>
         </div>`
       }
-      return `<div class="entry"><span class="entry-name">${park.name}</span></div>`
+      return `<div class="entry"><span class="entry-name">${esc(park.name)}</span></div>`
     })
     .join('')
 
   document.getElementById('places-list').innerHTML = suburb.places
     .map((place, i) => {
-      const tag = `<span class="type-tag type-${place.type}">${place.type}</span>`
+      const tag = `<span class="type-tag type-${esc(place.type)}">${esc(place.type)}</span>`
       if (i === 0 && place.image) {
         return `<div class="entry entry-hero">
-          <img src="${place.image}" alt="${place.name}" loading="lazy" class="entry-img">
-          <span class="entry-name">${place.name}</span>${tag}
+          <img src="${esc(place.image)}" alt="${esc(place.name)}" loading="lazy" class="entry-img">
+          <span class="entry-name">${esc(place.name)}</span>${tag}
         </div>`
       }
-      return `<div class="entry"><span class="entry-name">${place.name}</span>${tag}</div>`
+      return `<div class="entry"><span class="entry-name">${esc(place.name)}</span>${tag}</div>`
     })
     .join('')
 }
