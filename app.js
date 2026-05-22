@@ -56,7 +56,21 @@ async function init() {
   })
 
   document.getElementById('pick-btn').addEventListener('click', pick)
-  document.getElementById('pick-again-btn').addEventListener('click', () => showState('picker'))
+  document.getElementById('pick-again-btn').addEventListener('click', () => {
+    history.replaceState(null, '', window.location.pathname)
+    showState('picker')
+  })
+
+  const hash = window.location.hash.slice(1)
+  if (hash) {
+    const match = suburbs.find(s => s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === hash)
+    if (match) {
+      lastSuburb = match
+      render(match)
+      showState('result')
+      return
+    }
+  }
 }
 
 function getPool() {
@@ -98,6 +112,7 @@ function pick() {
     lastSuburb = suburb
     render(suburb)
     showState('result')
+    window.location.hash = suburb.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   }, 750)
 }
 
